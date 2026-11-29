@@ -11,6 +11,17 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return {
+      beforeFiles: [
+      // Umami tracker through this site's own address (first-party, so ad blockers don't hide visitors)
+      { source: "/api/_v/s.js", destination: "http://umami.analytics.svc.cluster.local:3000/s.js" },
+      { source: "/api/_v/e", destination: "http://umami.analytics.svc.cluster.local:3000/e" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   poweredByHeader: false,
   experimental: { globalNotFound: true },
   images: {
