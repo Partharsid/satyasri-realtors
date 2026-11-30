@@ -27,7 +27,7 @@ const list = z.array(z.string().trim().min(1).max(300)).max(40).default([]);
 
 // ── Listings ────────────────────────────────────────────────────────────────
 const ListingInput = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().guid().optional(),
   slug: z.string().trim().max(90).optional(),
   title: z.string().trim().min(3).max(160),
   summary: opt(400),
@@ -36,18 +36,18 @@ const ListingInput = z.object({
   transaction: z.enum(["Sale", "Rent", "Lease"]),
   status: z.enum(["available", "sold", "rented", "hidden"]),
   price: opt(80),
-  price_value: z.coerce.number().int().nonnegative().max(1e11).nullable().optional(),
+  price_value: z.coerce.number<number>().int().nonnegative().max(1e11).nullable().optional(),
   price_unit: z.enum(["total", "month", "acre", "sqyd", "sqft"]),
   isFeatured: z.boolean(),
-  sort_order: z.coerce.number().int().min(-1000).max(1000).default(0),
+  sort_order: z.coerce.number<number>().int().min(-1000).max(1000).default(0),
   area_key: z.enum(AREA_KEYS).nullable().optional(),
   location_area: opt(80),
   location_city: opt(80),
   location_state: opt(80),
   location_full_address: opt(300),
   specs_area: opt(60),
-  specs_bedrooms: z.coerce.number().int().min(0).max(20).nullable().optional(),
-  specs_bathrooms: z.coerce.number().int().min(0).max(20).nullable().optional(),
+  specs_bedrooms: z.coerce.number<number>().int().min(0).max(20).nullable().optional(),
+  specs_bathrooms: z.coerce.number<number>().int().min(0).max(20).nullable().optional(),
   specs_facing: opt(40),
   specs_floor: opt(40),
   specs_furnishing: opt(40),
@@ -93,7 +93,7 @@ export async function saveListing(input: ListingInput): Promise<Result> {
 export async function setListingStatus(id: string, status: "available" | "sold" | "rented" | "hidden"): Promise<Result> {
   try {
     const supabase = await admin();
-    const { error } = await supabase.from("listings").update({ status }).eq("id", z.string().uuid().parse(id));
+    const { error } = await supabase.from("listings").update({ status }).eq("id", z.string().guid().parse(id));
     if (error) throw new Error(error.message);
     updateTag(TAGS.listings);
     return { ok: true };
@@ -105,7 +105,7 @@ export async function setListingStatus(id: string, status: "available" | "sold" 
 export async function deleteListing(id: string): Promise<Result> {
   try {
     const supabase = await admin();
-    const { error } = await supabase.from("listings").delete().eq("id", z.string().uuid().parse(id));
+    const { error } = await supabase.from("listings").delete().eq("id", z.string().guid().parse(id));
     if (error) throw new Error(error.message);
     updateTag(TAGS.listings);
     return { ok: true };
@@ -121,7 +121,7 @@ export async function updateLead(id: string, patch: { status?: string; notes?: s
     const v = z
       .object({ status: z.enum(["new", "contacted", "closed", "spam"]).optional(), notes: z.string().max(2000).optional() })
       .parse(patch);
-    const { error } = await supabase.from("leads").update(v).eq("id", z.string().uuid().parse(id));
+    const { error } = await supabase.from("leads").update(v).eq("id", z.string().guid().parse(id));
     if (error) throw new Error(error.message);
     return { ok: true };
   } catch (e) {
@@ -132,7 +132,7 @@ export async function updateLead(id: string, patch: { status?: string; notes?: s
 export async function deleteLead(id: string): Promise<Result> {
   try {
     const supabase = await admin();
-    const { error } = await supabase.from("leads").delete().eq("id", z.string().uuid().parse(id));
+    const { error } = await supabase.from("leads").delete().eq("id", z.string().guid().parse(id));
     if (error) throw new Error(error.message);
     return { ok: true };
   } catch (e) {
@@ -142,7 +142,7 @@ export async function deleteLead(id: string): Promise<Result> {
 
 // ── Blog ────────────────────────────────────────────────────────────────────
 const PostInput = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().guid().optional(),
   slug: z.string().trim().max(90).optional(),
   title: z.string().trim().min(3).max(160),
   excerpt: opt(400),
@@ -179,7 +179,7 @@ export async function savePost(input: PostInput): Promise<Result> {
 export async function deletePost(id: string): Promise<Result> {
   try {
     const supabase = await admin();
-    const { error } = await supabase.from("blog_posts").delete().eq("id", z.string().uuid().parse(id));
+    const { error } = await supabase.from("blog_posts").delete().eq("id", z.string().guid().parse(id));
     if (error) throw new Error(error.message);
     updateTag(TAGS.blog);
     return { ok: true };
@@ -190,13 +190,13 @@ export async function deletePost(id: string): Promise<Result> {
 
 // ── Reviews ─────────────────────────────────────────────────────────────────
 const ReviewInput = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().guid().optional(),
   author: z.string().trim().min(1).max(80),
   body: z.string().trim().min(3).max(1500),
-  rating: z.coerce.number().int().min(1).max(5),
-  year: z.coerce.number().int().min(2000).max(2100).nullable().optional(),
+  rating: z.coerce.number<number>().int().min(1).max(5),
+  year: z.coerce.number<number>().int().min(2000).max(2100).nullable().optional(),
   visible: z.boolean(),
-  sort_order: z.coerce.number().int().min(-1000).max(1000).default(0),
+  sort_order: z.coerce.number<number>().int().min(-1000).max(1000).default(0),
 });
 export type ReviewInput = z.input<typeof ReviewInput>;
 
@@ -219,7 +219,7 @@ export async function saveReview(input: ReviewInput): Promise<Result> {
 export async function deleteReview(id: string): Promise<Result> {
   try {
     const supabase = await admin();
-    const { error } = await supabase.from("reviews").delete().eq("id", z.string().uuid().parse(id));
+    const { error } = await supabase.from("reviews").delete().eq("id", z.string().guid().parse(id));
     if (error) throw new Error(error.message);
     updateTag(TAGS.reviews);
     return { ok: true };
