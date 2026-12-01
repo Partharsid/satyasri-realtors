@@ -39,7 +39,7 @@ export default async function ListingsPage({ params, searchParams }: PageProps<"
         <p>{t.listings.metaDescription}</p>
       </PhotoHero>
 
-      <section className="sticky top-16 z-20 border-b border-mist bg-mist-soft/95 backdrop-blur md:top-20">
+      <section className="border-b border-mist bg-mist-soft">
         <div className="wrap py-4">
           <details className="group md:hidden" open={active}>
             <summary className="flex cursor-pointer list-none items-center justify-between py-1 text-[14px]">
