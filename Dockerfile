@@ -13,6 +13,9 @@ RUN --mount=type=secret,id=dotenv,target=/app/.env.production npm run build
 FROM node:22-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+# Memory: a small young generation and a heap cap (live heap is ~55 MB) cut the peak from ~560 to ~320 MB; see bench/.
+# MALLOC_ARENA_MAX stops glibc from keeping one memory arena per thread.
+ENV NODE_OPTIONS="--max-old-space-size=256 --max-semi-space-size=2" MALLOC_ARENA_MAX=2
 COPY --from=build --chown=node:node /app ./
 USER node
 EXPOSE 3000
