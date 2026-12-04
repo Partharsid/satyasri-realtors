@@ -20,7 +20,23 @@ import PageTransition from "@/components/motion/PageTransition";
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  preload("/media/hero-poster.jpg", { as: "image", fetchPriority: "high" });
+  // Matches the <picture> in HeroVideo: one preload per orientation, so only one file is fetched.
+  preload("/media/hero-poster-portrait.webp", {
+    as: "image",
+    type: "image/webp",
+    fetchPriority: "high",
+    imageSrcSet: "/media/hero-poster-portrait.webp 720w",
+    imageSizes: "100vw",
+    media: "(orientation: portrait)",
+  });
+  preload("/media/hero-poster-1280.webp", {
+    as: "image",
+    type: "image/webp",
+    fetchPriority: "high",
+    imageSrcSet: "/media/hero-poster-828.webp 828w, /media/hero-poster-1280.webp 1280w",
+    imageSizes: "100vw",
+    media: "(orientation: landscape)",
+  });
   const t = getDictionary(lang);
   const [listings, reviews, posts, settings] = await Promise.all([getListings(), getReviews(), getPosts(), getSettings()]);
 

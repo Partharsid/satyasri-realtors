@@ -29,11 +29,31 @@ export default function HeroVideo({ poster, className = "" }: { poster: string; 
     };
   }, []);
 
+  // The still frame is a real <picture> under the video (not the video's
+  // poster attribute, which can't be responsive): phones get a 57 KB portrait
+  // crop instead of the 200 KB 1920px JPEG. The video has no poster, so it is
+  // transparent until its first frame and the picture shows through.
   return (
+    <>
+      <picture>
+        <source media="(orientation: portrait)" srcSet="/media/hero-poster-portrait.webp" type="image/webp" />
+        <source
+          srcSet="/media/hero-poster-828.webp 828w, /media/hero-poster-1280.webp 1280w"
+          sizes="100vw"
+          type="image/webp"
+        />
+        <img
+          src={poster}
+          alt=""
+          aria-hidden
+          fetchPriority="high"
+          decoding="async"
+          className={`absolute inset-0 ${className}`}
+        />
+      </picture>
     <video
       ref={ref}
-      className={className}
-      poster={poster}
+      className={`absolute inset-0 ${className}`}
       muted
       loop
       playsInline
@@ -46,5 +66,6 @@ export default function HeroVideo({ poster, className = "" }: { poster: string; 
       <source src="/media/hero.webm" type="video/webm" />
       <source src="/media/hero.mp4" type="video/mp4" />
     </video>
+    </>
   );
 }
