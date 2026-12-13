@@ -23,9 +23,17 @@ const nextConfig: NextConfig = {
     };
   },
   poweredByHeader: false,
-  experimental: { globalNotFound: true },
+  experimental: {
+    globalNotFound: true,
+    // Decode JPEGs top-to-bottom instead of holding the whole decoded photo: less native memory per resize.
+    imgOptSequentialRead: true,
+  },
   images: {
-    formats: ["image/avif", "image/webp"],
+    // Memory (2026-12): resizing phone photos (4032x3024) to AVIF took ~700 MB per request in sharp/libvips and
+    // got the pod OOM-killed at its 768Mi limit. WebP only, no 2048/3840 widths, and keep resized copies for 30 days.
+    formats: ["image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    minimumCacheTTL: 2592000,
     // Property photos uploaded from /admin live in Supabase Storage.
     remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }],
   },
